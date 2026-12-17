@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#b3261e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>SCC Updates &amp; Pricing · AJD Pizza Team</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="back" href="index.html" aria-label="Back">‹</a>
+  <div><h1>SCC Updates &amp; Pricing</h1><div class="sub" data-business></div></div>
+</header>
+<main>
+  <h2 class="sec" style="margin-top:0">Updates</h2>
+  <div id="updates"></div>
+  <h2 class="sec">Pricing</h2>
+  <p class="meta" id="eff"></p>
+  <input type="text" class="search" id="pq" placeholder="Search items" aria-label="Search price list" oninput="drawPrices()">
+  <table><thead><tr><th>Item</th><th class="num">Price</th></tr></thead><tbody id="prices"></tbody></table>
+</main>
+<script src="content.js"></script>
+<script src="app.js"></script>
+<script>document.addEventListener("DOMContentLoaded", renderScc);</script>
+</body>
+</html>

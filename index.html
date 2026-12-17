@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#b3261e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>AJD Pizza Team</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><h1 data-business></h1><div class="sub">Team Hub</div></div>
+</header>
+<main>
+  <nav class="tiles">
+    <a class="tile" href="prep.html"><span class="icon" aria-hidden="true">📋</span><span>Store Prep Sheet<small>What to prep from your sales forecast</small></span></a>
+    <a class="tile" href="dough.html"><span class="icon" aria-hidden="true">🍕</span><span>Dough Calculator<small>Turn trays into patties</small></span></a>
+    <a class="tile" href="dates.html"><span class="icon" aria-hidden="true">📅</span><span>Important Dates<small>Deadlines, holidays and events</small><span class="next" id="nextDate"></span></span></a>
+    <a class="tile" href="newsletters.html"><span class="icon" aria-hidden="true">📰</span><span>Newsletters<small>Every issue, newest first</small></span></a>
+    <a class="tile" href="scc.html"><span class="icon" aria-hidden="true">🚚</span><span>SCC Updates &amp; Pricing<small>Latest notices and price list</small></span></a>
+    <a class="tile" href="rankings.html"><span class="icon" aria-hidden="true">🏆</span><span>Rankings<small>How the stores stack up</small></span></a>
+  </nav>
+  <p class="note">Tip: add this page to your home screen. On iPhone, tap Share, then "Add to Home Screen". On Android, tap ⋮, then "Add to Home screen".</p>
+</main>
+<script src="content.js"></script>
+<script src="app.js"></script>
+<script>document.addEventListener("DOMContentLoaded", () => {
+  const d = nextDate(); if (!d) return;
+  const n = daysUntil(d.date);
+  document.getElementById("nextDate").textContent = "Next: " + d.title + " · " + (n === 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days");
+});</script>
+</body>
+</html>

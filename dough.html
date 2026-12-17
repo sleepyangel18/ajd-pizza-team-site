@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#b3261e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Dough Calculator · AJD Pizza Team</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.sizes { display: grid; gap: 10px; }
+.size { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.size h2 { margin: 0; font-size: 18px; }
+.size .per { color: var(--muted); font-size: 13px; }
+.size .pat { font-size: 15px; margin-top: 4px; }
+.size .pat b { font-size: 24px; color: var(--red); font-variant-numeric: tabular-nums; }
+.step { display: flex; align-items: center; gap: 8px; }
+.step button { width: 46px; height: 46px; padding: 0; border-radius: 50%; font-size: 24px; line-height: 1; }
+.step button.add { background: var(--red); border-color: var(--red); color: #fff; }
+.step input { width: 64px; text-align: center; font-weight: 700; padding: 8px 4px; }
+.total { display: flex; justify-content: space-between; align-items: baseline; background: var(--ink); color: #fff; border-radius: 14px; padding: 16px; margin-top: 14px; }
+.total b { font-size: 32px; font-variant-numeric: tabular-nums; }
+.total span { opacity: .8; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html" aria-label="Back">‹</a>
+  <div><h1>Dough Calculator</h1><div class="sub" data-business></div></div>
+</header>
+<main>
+  <p class="meta" id="today"></p>
+  <div class="sizes" id="sizes"></div>
+  <div class="total"><div><span>Total patties</span><br><b id="tot">0</b></div><span id="totTrays">0 trays</span></div>
+  <div class="buttons">
+    <button class="primary" onclick="share()">Send to manager</button>
+    <button onclick="window.print()">Print</button>
+    <button onclick="clearAll()">Clear</button>
+  </div>
+  <p class="note">Enter trays of each size, and it shows how many patties that makes. Counts are saved on this phone and start fresh each day.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="content.js"></script>
+<script src="app.js"></script>
+<script>
+const key = () => "patties-" + new Date().toLocaleDateString("en-CA");
+let trays = JSON.parse(localStorage.getItem(key()) || "{}");
+const save = () => localStorage.setItem(key(), JSON.stringify(trays));
+const n = id => Math.max(0, parseInt(trays[id], 10) || 0);
+const plural = (c, one, many) => c + " " + (c === 1 ? one : many);
+
+function draw() {
+  document.getElementById("sizes").innerHTML = DOUGH_SIZES.map(z => `
+    <div class="size">
+      <div><h2>${esc(z.name)}</h2><div class="per">${z.per} patties per tray</div>
+        <div class="pat"><b id="p-${z.id}">0</b> patties</div></div>
+      <div class="step">
+        <button aria-label="1 less ${esc(z.name)} tray" onclick="bump('${z.id}',-1)">−</button>
+        <input type="number" inputmode="numeric" min="0" id="t-${z.id}" aria-label="${esc(z.name)} trays" oninput="setT('${z.id}',this.value)">
+        <button class="add" aria-label="1 more ${esc(z.name)} tray" onclick="bump('${z.id}',1)">+</button>
+      </div>
+    </div>`).join("");
+  update(true);
+}
+function update(fill) {
+  let tot = 0, tt = 0;
+  for (const z of DOUGH_SIZES) {
+    const t = n(z.id); tot += t * z.per; tt += t;
+    document.getElementById("p-" + z.id).textContent = t * z.per;
+    if (fill) document.getElementById("t-" + z.id).value = t || "";
+  }
+  document.getElementById("tot").textContent = tot;
+  document.getElementById("totTrays").textContent = plural(tt, "tray", "trays");
+}
+function bump(id, by) { trays[id] = Math.max(0, n(id) + by); save(); update(true); }
+function setT(id, v) { trays[id] = v; save(); update(false); }
+function clearAll() { if (!confirm("Clear today's tray counts on this phone?")) return; trays = {}; save(); update(true); }
+async function share() {
+  const lines = DOUGH_SIZES.map(z => `${z.name}: ${plural(n(z.id), "tray", "trays")} = ${n(z.id) * z.per} patties`);
+  const text = `Dough count – ${document.getElementById("today").textContent}\n${lines.join("\n")}\nTotal: ${document.getElementById("tot").textContent} patties`;
+  if (navigator.share) { try { await navigator.share({ text }); } catch (_) {} }
+  else { await navigator.clipboard.writeText(text); toast("Copied — paste it into a text or email"); }
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("today").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  draw();
+});
+</script>
+</body>
+</html>
